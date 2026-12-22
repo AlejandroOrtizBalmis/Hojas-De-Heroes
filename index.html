@@ -154,6 +154,7 @@ footer .ic{display:block;margin:0 auto 2px;width:20px;height:20px}
 aside input[type=range]{width:55%}
 [data-s=sagrado] #frame{border:3px double var(--acc)!important;outline:1px solid #b8912f;outline-offset:4px;border-radius:50% 50% 6px 6px/34px 34px 6px 6px;box-shadow:0 0 14px #e8c25a99,inset 0 0 26px #ffe9a866}
 [data-s=sagrado] .box{border-radius:14px 14px 3px 3px;box-shadow:0 0 8px #e8c25a80,inset 0 0 14px #fff3c466}
+*{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -202,7 +203,7 @@ aside input[type=range]{width:55%}
 <aside id="drawer" hidden>
  <button id="close">✕ Cerrar</button>
  <h2>Colores de este héroe</h2><div id="colors"></div><button id="defaults">Colores de la clase</button>
- <h2>Efecto del héroe</h2><label>Estilo <select id="fx"></select></label><label>Intensidad <input id="fxi" type="range" min="1" max="3" step="1"></label>
+ <h2>Marco y efecto del héroe</h2><label>Marco <select id="frm"></select></label><label>Estilo <select id="fx"></select></label><label>Intensidad <input id="fxi" type="range" min="1" max="3" step="1"></label>
  <h2>Máximos</h2><label>Cuerpo <input id="maxBody" type="number" min="1" max="99"></label><label>Mente <input id="maxMind" type="number" min="0" max="99"></label>
  <h2>Nueva clase (expansiones)</h2>
  <form id="newcls">
@@ -241,7 +242,7 @@ let state={cur:0,heroes:[],custom:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.heroes&&s.heroes.length)state=s}catch(e){}
 state.custom=state.custom||{};
 const CLS={...BASE,...state.custom};
-function fromClass(n){const c=CLS[n];return{fx:undefined,elements:[],used:{},cls:n,atk:c.atk,def:c.def,body:c.body,mind:c.mind,maxBody:c.body,maxMind:c.mind,weapons:c.weapons}}
+function fromClass(n){const c=CLS[n];return{frame:undefined,fx:undefined,elements:[],used:{},cls:n,atk:c.atk,def:c.def,body:c.body,mind:c.mind,maxBody:c.body,maxMind:c.mind,weapons:c.weapons}}
 function newHero(){return{player:'',name:'',...fromClass('Bárbaro'),gold:0,armor:'',items:'',spells:'',quests:'',colors:{}}}
 if(!state.heroes.length)state.heroes=[newHero()];
 const H=()=>state.heroes[state.cur];
@@ -252,7 +253,7 @@ function btn(t,fn,label){const b=el('button',t);b.onclick=fn;if(label)b.setAttri
 function heroes(){$('heroes').replaceChildren(...state.heroes.map((h,i)=>{const b=btn(h.name||h.player||h.cls,()=>{state.cur=i;render();save()});if(i===state.cur)b.className='on';return b}),btn('+',()=>{state.heroes.push(newHero());state.cur=state.heroes.length-1;render();save()},'Añadir héroe'))}
 function stat(k,title,max){const d=el('div',null,'box'),pm=el('div',null,'pm'),h=H();const step=n=>()=>{h[k]=Math.max(0,h[k]+n);stats();save()};pm.append(btn('−',step(-1),'Restar '+k),el('output',max!=null?h[k]+' / '+max:h[k]),btn('+',step(1),'Sumar '+k));d.append(el('b',title));if(max!=null){const bar=el('div',null,'bar'),i=el('i');i.style.width=Math.min(100,max?h[k]/max*100:0)+'%';bar.append(i);d.append(bar)}d.append(pm);return d}
 function stats(){$('vital').replaceChildren(stat('body','❤️ Cuerpo',H().maxBody),stat('mind','🔮 Mente',H().maxMind));$('combat').replaceChildren(stat('atk','⚔️ Ataque'),stat('def','🛡️ Defensa'),stat('gold','🪙 Oro'))}
-function paint(){const s=skin();document.body.dataset.s=s;VARS.forEach((k,i)=>document.documentElement.style.setProperty('--'+k,(H().colors||{})[k]||THEME[s][i]))}
+function paint(){const s=skin();document.body.dataset.s=H().frame||s;VARS.forEach((k,i)=>document.documentElement.style.setProperty('--'+k,(H().colors||{})[k]||THEME[s][i]))}
 function colors(){$('colors').replaceChildren(...VARS.map((k,n)=>{const l=el('label',LABEL[n]),i=el('input');i.type='color';i.value=(H().colors||{})[k]||THEME[skin()][n];i.oninput=()=>{H().colors={...H().colors,[k]:i.value};paint();save()};l.append(i);return l}))}
 function portrait(){const i=new Image();i.src=H().portrait||ART[BASE[H().cls]?H().cls:({barbaro:'Bárbaro',enano:'Enano',elfo:'Elfo',mago:'Mago'})[skin()]||skin()]||ART.otro;i.alt='Retrato';$('portrait').replaceChildren(i)}
 function quests(){const n=H().done||0;$('done').textContent=n;$('seals').textContent='🏆'.repeat(Math.min(n,14))}
@@ -299,7 +300,7 @@ let sel;if(kind==='heal'&&!used){sel=el('select');sel.setAttribute('aria-label',
 row.append(used?btn('Deshacer',()=>{const u=h.used[id],t=state.heroes[u.t];if(t)t.body=Math.max(0,t.body-u.n);delete h.used[id];stats();delete log[state.cur+id];save();spells()}):btn('Lanzar',()=>cast(id,kind,sel?+sel.value:state.cur)));
 if(used&&log[state.cur+id])row.append(el('strong',log[state.cur+id]));d.append(row);return d})))}
 $('newquest').onclick=()=>{H().used={};log={};save();spells()};
-function render(){$('cls').replaceChildren(...Object.keys(CLS).map(n=>new Option(n,n)));$('cls').value=H().cls;heroes();paint();portrait();stats();colors();quests();dice(false);spells();all('[data-k]').forEach(e=>e.value=H()[e.dataset.k]||'');$('maxBody').value=H().maxBody;$('fx').value=fxName();$('fxi').value=H().fxI||2;$('maxMind').value=H().maxMind}
+function render(){$('cls').replaceChildren(...Object.keys(CLS).map(n=>new Option(n,n)));$('cls').value=H().cls;heroes();paint();portrait();stats();colors();quests();dice(false);spells();all('[data-k]').forEach(e=>e.value=H()[e.dataset.k]||'');$('maxBody').value=H().maxBody;$('frm').value=H().frame||'';$('fx').value=fxName();$('fxi').value=H().fxI||2;$('maxMind').value=H().maxMind}
 all('[data-k]').forEach(e=>e.oninput=()=>{H()[e.dataset.k]=e.value;heroes();save()});
 all('[data-tab]').forEach(b=>b.onclick=()=>{all('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));all('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);if(b.dataset.tab==='dice')dice(false);if(b.dataset.tab==='spells')spells()});
 const drawer=o=>{$('drawer').hidden=$('shade').hidden=!o};
@@ -320,6 +321,8 @@ const FX={fuego:'Fuego y brasas',hojas:'Hojas',rayos:'Rayos',furia:'Furia',almas
 const DEFFX={barbaro:'furia',enano:'fuego',elfo:'hojas',mago:'rayos',nigro:'almas',alado:'plumas',sagrado:'luz',otro:'luz'};
 const fxName=()=>H().fx||(CLS[H().cls]&&CLS[H().cls].fx)||DEFFX[skin()];
 for(const id of ['fx','nfx'])$(id).replaceChildren(...Object.entries(FX).map(([v,t])=>new Option(t,v)));
+$('frm').replaceChildren(new Option('El de la clase',''),...[...$('ns').options].map(o=>new Option(o.text,o.value)));
+$('frm').onchange=e=>{H().frame=e.target.value||undefined;paint();save()};
 $('fx').onchange=e=>{H().fx=e.target.value;save()};$('fxi').oninput=e=>{H().fxI=+e.target.value;save()};
 ink(document.body);render();
 (()=>{const c=$('fxc'),g=c.getContext('2d');let W=0,Ht=0,P=[],last='',bolt=null,prev=0;
