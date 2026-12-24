@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hojas de héroe</title>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#17141b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="dark">
@@ -25,7 +25,7 @@ option{background:#1d1921;color:#efe3c8}
 textarea{resize:none}
 h1,h2,.box b,.page label,.rules summary,.spell b{font-family:Cinzel,Fell,serif;letter-spacing:.03em}
 header,main,#tabs{width:100%;max-width:480px;margin:0 auto}
-header{display:flex;gap:6px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 4px;position:relative;z-index:2}
+header{display:flex;gap:6px;align-items:center;padding:calc(22px + env(safe-area-inset-top)) 14px 4px;position:relative;z-index:2}
 #heroes{display:flex;gap:6px;flex:1;min-width:0}
 #heroes select{flex:1;width:auto;max-width:170px;border-radius:30px;border-color:#6d5630;color:var(--gold);font:700 .85rem Cinzel,Fell,serif;background:#0004}
 #heroes button,#menu,#goldpill{border-radius:30px;border-color:#6d5630;background:#0004;color:var(--gold);min-height:36px;min-width:36px;padding:0 10px}
@@ -195,6 +195,8 @@ dialog button{min-height:44px;white-space:normal;line-height:1.15;min-width:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html{background-color:#17141b}
 body{background-color:#17141b}
+/* franja superior lisa: el desenfoque de iOS sobre un color plano no se ve */
+body{background:linear-gradient(#17141b 0,#17141b calc(env(safe-area-inset-top) + 18px),#17141b00 calc(env(safe-area-inset-top) + 110px)),radial-gradient(ellipse 90% 45% at 50% 16%,color-mix(in srgb,var(--acc) 42%,#0000),#0000),linear-gradient(#17141b,#0e0c11)}
 </style>
 </head>
 <body>
@@ -290,7 +292,7 @@ body{background-color:#17141b}
  <p style="font-size:.75rem">Iconos: game-icons.net (CC BY 3.0)</p>
  <h2>Partida</h2><button id="reset">Restaurar Cuerpo y Mente</button><p><button id="del">Borrar héroe</button></p>
  <p id="status" role="status"></p>
-<p style="color:var(--dim);font-size:.75rem;text-align:center">Versión 3</p></aside>
+<p style="color:var(--dim);font-size:.75rem;text-align:center">Versión 4</p></aside>
 <input type="file" id="file" accept="image/*" hidden>
 <dialog id="gold" aria-labelledby="goldnow"><h2 id="goldnow"></h2>
 <input id="goldn" type="number" inputmode="numeric" min="0" step="1" placeholder="Cantidad" aria-label="Cantidad de oro">
