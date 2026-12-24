@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hojas de héroe</title>
-<meta name="theme-color" content="#17141b">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="dark">
 <meta name="claude:search" content="Hojas de personaje interactivas para HeroQuest y juegos de mazmorras. Permite llevar puntos de cuerpo y mente, tirar dados de combate y movimiento, gestionar equipo y misiones de varios héroes, con retratos y marcos por clase. Ficha de héroe, character sheet.">
 <style>
@@ -23,7 +25,7 @@ option{background:#1d1921;color:#efe3c8}
 textarea{resize:none}
 h1,h2,.box b,.page label,.rules summary,.spell b{font-family:Cinzel,Fell,serif;letter-spacing:.03em}
 header,main,#tabs{width:100%;max-width:480px;margin:0 auto}
-header{display:flex;gap:6px;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 14px 4px;position:relative;z-index:2}
+header{display:flex;gap:6px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 4px;position:relative;z-index:2}
 #heroes{display:flex;gap:6px;flex:1;min-width:0}
 #heroes select{flex:1;width:auto;max-width:170px;border-radius:30px;border-color:#6d5630;color:var(--gold);font:700 .85rem Cinzel,Fell,serif;background:#0004}
 #heroes button,#menu,#goldpill{border-radius:30px;border-color:#6d5630;background:#0004;color:var(--gold);min-height:36px;min-width:36px;padding:0 10px}
@@ -193,11 +195,9 @@ dialog button{min-height:44px;white-space:normal;line-height:1.15;min-width:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html{background-color:#17141b}
 body{background-color:#17141b}
-#topfill{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 12px);background-color:color-mix(in srgb,var(--acc) 28%,#17141b);z-index:5}
 </style>
 </head>
 <body>
-<div id="topfill" aria-hidden="true"></div>
 <header><div id="heroes"></div><button id="goldpill" aria-label="Sumar o quitar oro"></button><button id="menu" aria-label="Abrir menú">☰</button></header>
 <main><canvas id="fxc" aria-hidden="true"></canvas><div class="rod"></div><div class="sheet"><div class="paper"></div><div id="frame">
 <section class="page" data-page="hero">
@@ -290,7 +290,7 @@ body{background-color:#17141b}
  <p style="font-size:.75rem">Iconos: game-icons.net (CC BY 3.0)</p>
  <h2>Partida</h2><button id="reset">Restaurar Cuerpo y Mente</button><p><button id="del">Borrar héroe</button></p>
  <p id="status" role="status"></p>
-</aside>
+<p style="color:var(--dim);font-size:.75rem;text-align:center">Versión 3</p></aside>
 <input type="file" id="file" accept="image/*" hidden>
 <dialog id="gold" aria-labelledby="goldnow"><h2 id="goldnow"></h2>
 <input id="goldn" type="number" inputmode="numeric" min="0" step="1" placeholder="Cantidad" aria-label="Cantidad de oro">
